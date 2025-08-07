@@ -127,35 +127,6 @@ fvScalarMatrix Foam::localEuler::ddt
     return fv::localEulerDdtScheme<scalar>(mesh_).fvmDdt(vf);
 }
 
-surfaceScalarField Foam::localEuler::phiOldAndRelax
-(
-    const volVectorField& U,
-    const surfaceScalarField& phi,
-    const surfaceScalarField& atf,
-    const surfaceScalarField& atildf,
-    const scalar& alphaU,
-    const bool& consistentRhieChow
-)
-{
-    volScalarField rDeltaT = fv::localEulerDdt::localRDeltaT(mesh_) ;
-    if (consistentRhieChow)
-    {
-        return
-        (
-                   alphaU *fvc::interpolate(rDeltaT)*phi.oldTime() / atildf
-            + (1.0-alphaU)*phi.prevIter()
-        );
-    }
-    else
-    {
-        return
-        (
-                   alphaU *fvc::interpolate(rDeltaT)*fvc::flux(U.oldTime()) / atildf
-            + (1.0-alphaU)*phi.prevIter()
-        );
-    }
-}
-
 void Foam::localEuler::message(int i)
 {
     Info<<"TIME SCHEME : localEuler"<<endl;

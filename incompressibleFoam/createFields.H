@@ -60,7 +60,6 @@ volVectorField U
     mesh
 );
 
-
 #include "createPhi.H"
 
 label pRefCell = 0;
