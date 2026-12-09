@@ -8,7 +8,11 @@ fvVectorMatrix convDiffUEqn
      fvm::div(phi, U)
    + turbulence->divDevReff(U)
    + MRF.DDt(U)
+    ==
+     fvOptions(U)
 );
+
+fvOptions.constrain(convDiffUEqn);
 
 MRF.makeAbsolute(phi);
 
