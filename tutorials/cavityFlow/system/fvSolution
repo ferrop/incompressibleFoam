@@ -21,8 +21,14 @@ solvers
  //       solver          GAMG;
  //       smoother         DIC;
         solver          PCG;
-        preconditioner  DIC;
-        tolerance       1e-10;
+        preconditioner
+        {
+            preconditioner  GAMG;
+            smoother        GaussSeidel;
+            tolerance       1e-3;
+            relTol          0;
+        };
+        tolerance       1e-18;
         relTol          0.0;
         minIter 1;
     }
@@ -33,11 +39,17 @@ solvers
         relTol          0;
     }
 
+    // required if correctPhi true (PIMPLE)
+    // "pcorr.*"
+    // {
+    //     $p;
+    // }
+
     "U.*"
     {
-        solver          smoothSolver;
-        smoother        symGaussSeidel;
-        tolerance       1e-10;
+        solver          PBiCGStab;
+        preconditioner  DILU;
+        tolerance       1e-15;
         relTol          0;
         minIter 1;
     }
@@ -45,6 +57,11 @@ solvers
 
 PIMPLE
 {
+    // Only useful when the simulation starts from a mapped field.
+    // True is recommended in that case so that the initial flux phi is
+    // divergence-free. A "pcorr.*" entry is then required in the solvers.
+    correctPhi false;
+
     //Choose to extrapolate fields from previous time iteration
     //  usefull in PISO mode (nOuterCorrectors =1)
     //  use false if steadyState scheme
@@ -61,12 +78,12 @@ PIMPLE
     //  or the corrected pressure (true). 
     //  if true, checkerboarding will occur unless if consistentRhieChow true;
     //  Recommended value false
-    pressureCorrectionForm   true;
+    pressureCorrectionForm   false;
 
     //Standard P-U coupling
     momentumPredictor        true;
-    nOuterCorrectors          1;
-    nCorrectors               5;
+    nOuterCorrectors          50;
+    nCorrectors               8;
     nNonOrthogonalCorrectors  0;
     pRefCell                  0;
     pRefValue                 0;
@@ -77,33 +94,31 @@ PIMPLE
     rDeltaTDampingCoeff    0.5;
     maxDeltaT 1;
 
-/*
     residualControl
     {
         U
         {
-                tolerance  1e-10;
+                tolerance  1e-12;
                 relTol      0;
         }
         p
         {
-                tolerance  1e-10;
+                tolerance  1e-12;
                 relTol      0;
         }
      }
-*/
 }
 
 relaxationFactors
 {
     fields
     {
-        p         0.5;
+        p         1.0;
         pFinal    1.0;
     }
     equations
     {
-        U         0.5;
+        U         1.0;
         UFinal    1.0;
     }
 }

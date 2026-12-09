@@ -23,7 +23,7 @@ ddtSchemes
     // 3th order schemes : BDF3, EDIRK23_1, EDIRK23_2, DIRK33, DIRK43
     // steady-state schemes : localEuler steadyState
 
-    ddt(U)          backward;
+    ddt(U)          BDF3;
 }
 
 gradSchemes
