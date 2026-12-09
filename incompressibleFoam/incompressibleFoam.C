@@ -115,9 +115,11 @@ int main(int argc, char *argv[])
                        // For (E)SDIRK, we need to modify
                        // the advection time to be consistent
                        // with the RK abscissae
-                       runTime.setDeltaT(ci*dT);
+                       // adjust = false: no re-adjustment to the write time
+                       // (Time::adjustDeltaT), which would change dt mid-step
+                       runTime.setDeltaT(ci*dT, false);
                        turbulence->correct();
-                       runTime.setDeltaT(dT);
+                       runTime.setDeltaT(dT, false);
                     }
 
                     MRF.makeAbsolute(phi);
