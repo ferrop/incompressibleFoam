@@ -60,6 +60,8 @@ volVectorField U
     mesh
 );
 
+// Necessary fix when we read a mapped field for updating coupled patch values
+U.correctBoundaryConditions();
 #include "createPhi.H"
 
 label pRefCell = 0;
