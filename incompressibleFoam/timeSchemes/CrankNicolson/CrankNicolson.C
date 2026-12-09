@@ -27,12 +27,13 @@ Foam::CrankNicolson::CrankNicolson
 {
     ITstream& is = optionalSubDict("ddtSchemes").lookup("ddt(U)");
     word dummy;
-    scalar ocCoeff;
+    scalar ocCoeff(1.0);  // default: pure Crank-Nicolson (was uninitialised)
     is >> dummy;
     if (!is.eof())
     {
         is >> ocCoeff;
     }
+    Info<< "CrankNicolson off-centering coefficient = " << ocCoeff << endl;
     if (ocCoeff < 0 || ocCoeff > 1)
     {
         FatalIOErrorInFunction(*this)
