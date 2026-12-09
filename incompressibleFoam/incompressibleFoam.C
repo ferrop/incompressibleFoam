@@ -47,6 +47,14 @@ int main(int argc, char *argv[])
     #include "createMRF.H"
     #include "createFvOptions.H"
 
+    // Optional initial flux correction (PIMPLE correctPhi, default false, needs a pcorr solver): makes
+    // phi = flux(U) discretely divergence-free when phi is not read (e.g. U mapped from another mesh)
+    if (pimple.dict().getOrDefault<bool>("correctPhi", false))
+    {
+        Info<< "Initial flux correction (correctPhi)" << endl;
+        #include "correctPhi.H"
+    }
+
     turbulence->validate();
 
     if (!LTS && (timeScheme != "steadyState"))
