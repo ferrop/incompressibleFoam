@@ -184,7 +184,7 @@ fvVectorMatrix Foam::BDF3::ddt
     scalar r00(deltaT00_/deltaT_) ;
     scalar a2( (scalar(1) + r0 )*(scalar(1) + r0 + r00 ) / ( r0 * (r0 + r00)) );
     scalar a3( (scalar(1) + r0 + r00) / ((scalar(1) + r0)*(r0*r00))  );
-    scalar a4( (            r0 + r00) / ( (r00 * (r0 + r00)*(scalar(1) + r0 + r00)) )  );
+    scalar a4( (scalar(1) + r0      ) / ( (r00 * (r0 + r00)*(scalar(1) + r0 + r00)) )  );  // (1 + r0): was (r0 + r00), inconsistent when dt varies
     scalar a1(  a2 - a3 + a4);
 /*
      scalar a1(double(11./6.));
@@ -235,7 +235,7 @@ fvScalarMatrix Foam::BDF3::ddt
     scalar r00(deltaT00_/deltaT_) ;
     scalar a2( (scalar(1) + r0 )*(scalar(1) + r0 + r00 ) / ( r0 * (r0 + r00)) );
     scalar a3( (scalar(1) + r0 + r00) / ((scalar(1) + r0)*(r0*r00))  );
-    scalar a4( (            r0 + r00) / ( (r00 * (r0 + r00)*(scalar(1) + r0 + r00)) )  );
+    scalar a4( (scalar(1) + r0      ) / ( (r00 * (r0 + r00)*(scalar(1) + r0 + r00)) )  );  // (1 + r0): was (r0 + r00), inconsistent when dt varies
     scalar a1(  a2 - a3 + a4);
 /*
      scalar a1(double(11./6.));
@@ -290,7 +290,7 @@ surfaceScalarField Foam::BDF3::phiOldAndRelax
     scalar r00(deltaT00_/deltaT_) ;
     scalar a2( (scalar(1) + r0 )*(scalar(1) + r0 + r00 ) / ( r0 * (r0 + r00)) );
     scalar a3( (scalar(1) + r0 + r00) / ((scalar(1) + r0)*(r0*r00))  );
-    scalar a4( (            r0 + r00) / ( (r00 * (r0 + r00)*(scalar(1) + r0 + r00)) )  );
+    scalar a4( (scalar(1) + r0      ) / ( (r00 * (r0 + r00)*(scalar(1) + r0 + r00)) )  );  // (1 + r0): was (r0 + r00), inconsistent when dt varies
     scalar a1(  a2 - a3 + a4);
 
 /*
