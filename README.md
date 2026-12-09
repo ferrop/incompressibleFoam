@@ -32,8 +32,8 @@ and dirk integration schemes. 2024. URL https://arxiv.org/abs/2411.08688.
  | Name | Description |
  |----------------|-------------|
  | _CrankNicolson_ | 1 stage, 2nd order (E)SDIRK |
- | _ESDIRK23_1_ | 2 stages, 3d order (E)SDIRK |
- | _ESDIRK23_2_ | 2 stages, 3d order (E)SDIRK |
+ | _EDIRK23_1_ | 2 stages, 3d order EDIRK |
+ | _EDIRK23_2_ | 2 stages, 3d order EDIRK |
  | _DIRK22_ | 2 stages, 2nd order SDIRK |
  | _DIRK33_ | 3 stages, 3d order SDIRK |
  | _DIRK43_ | 4 stages, 3d order SDIRK |
