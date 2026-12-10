@@ -1,0 +1,68 @@
+/*--------------------------------*- C++ -*----------------------------------*\
+| =========                 |                                                 |
+| \\      /  F ield         | OpenFOAM: The Open Source CFD Toolbox           |
+|  \\    /   O peration     | Version:  v2012                                 |
+|   \\  /    A nd           | Website:  www.openfoam.com                      |
+|    \\/     M anipulation  |                                                 |
+\*---------------------------------------------------------------------------*/
+FoamFile
+{
+    version     2.0;
+    format      ascii;
+    class       volVectorField;
+    object      U;
+}
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+
+#include "../include/calculator";
+
+dimensions      [0 1 -1 0 0 0 0];
+
+internalField   uniform ($Uflow 0 0);
+
+boundaryField
+{
+    #includeEtc "caseDicts/setConstraintTypes"
+
+    "inlet.*"
+    {
+/*
+        type  fixedValue;
+        value uniform ($Uflow 0 0);*/
+
+        type            codedFixedValue;
+        value           uniform (0 0 0);
+        name lamProfil;
+        code
+        #{
+             const fvPatch& boundaryPatch = patch();
+             const vectorField& Cf = boundaryPatch.Cf();
+             vectorField& field = *this;
+             const scalar Umax = 1.5;
+
+             forAll(Cf,facei)
+             {
+                 const scalar y = Cf[facei].y();
+                 field[facei] = vector(4.0*Umax*(y+0.2)*(0.41-y-0.2)/(0.41*0.41),0,0);
+             }
+
+        #};
+
+    }
+
+    "outlet.*"
+    {
+        type            zeroGradient;
+    }
+    "sides.*"
+    {
+        type           noSlip;
+    }
+    "cylinder.*"
+    {
+        type           noSlip;
+    }
+}
+
+
+// ************************************************************************* //

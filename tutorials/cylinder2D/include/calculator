@@ -1,0 +1,4 @@
+D      0.1; // cylinder diameter (m)
+Re     100.0;
+Uflow  1;   // mean inlet velocity (m/s)
+nuvalue #calc "$Uflow * $D / $Re";

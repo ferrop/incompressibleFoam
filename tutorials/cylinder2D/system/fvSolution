@@ -1,0 +1,122 @@
+/*--------------------------------*- C++ -*----------------------------------*\
+| =========                 |                                                 |
+| \\      /  F ield         | OpenFOAM: The Open Source CFD Toolbox           |
+|  \\    /   O peration     | Version:  v2012                                 |
+|   \\  /    A nd           | Website:  www.openfoam.com                      |
+|    \\/     M anipulation  |                                                 |
+\*---------------------------------------------------------------------------*/
+FoamFile
+{
+    version     2.0;
+    format      ascii;
+    class       dictionary;
+    object      fvSolution;
+}
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+
+solvers
+{
+    p
+    {
+        //solver          GAMG;
+        //smoother        GaussSeidel;
+        solver          PCG;
+        preconditioner  DIC;
+        tolerance       1e-13;
+        relTol          0.1;
+        minIter         1;
+    }
+    pFinal
+    {
+        $p;
+        relTol          0;
+    }
+
+    // required if correctPhi true (PIMPLE)
+    // "pcorr.*"
+    // {
+    //     $p;
+    // }
+
+    U
+    {
+        solver          smoothSolver;
+        smoother        GaussSeidel;
+        tolerance       1e-13;
+        relTol          0;
+        nSweeps         1;
+        minIter         1;
+    }
+
+    UFinal
+    {
+        $U;
+    }
+}
+
+PIMPLE
+{
+    // Only useful when the simulation starts from a mapped field.
+    // True is recommended in that case so that the initial flux phi is
+    // divergence-free. A "pcorr.*" entry is then required in the solvers.
+    correctPhi false;
+
+    //Choose to extrapolate fields from previous time iteration
+    //  usefull in PISO mode (nOuterCorrectors =1)
+    //  use false if steadyState scheme
+    fieldsExtrapolation      false;
+
+    //Rhie & Chow mode : 
+    //  if true the interpolation is consistent (CMI)
+    //  if false the NCMI is used (be carefull of pressure checkerboarding)
+    //  Recommended value true
+    consistentRhieChow       true;
+
+    //Pressure formulation mode :
+    //  Choose to solve for the physical pressure (false)
+    //  or the corrected pressure (true). 
+    //  if true, checkerboarding will occur unless if consistentRhieChow true;
+    //  Recommended value false
+    pressureCorrectionForm   false;
+
+    //Standard P-U coupling
+    momentumPredictor        true;
+    nOuterCorrectors         20;
+    nCorrectors              5;
+    nNonOrthogonalCorrectors 0;
+
+    residualControl
+    {
+        U
+        {
+                tolerance  1e-5;
+                relTol      0;
+        }
+        p
+        {
+                tolerance  1e-10;
+                relTol      0;
+        }
+        pc //only read pressureCorrectionForm true;
+        {
+                tolerance  1e-5;
+                relTol      0;
+        }
+     }
+}
+
+relaxationFactors
+{
+    fields
+    {
+        p         1.0;
+        pFinal    1.0;
+    }
+    equations
+    {
+        U         0.7;
+        UFinal      1;
+    }
+}
+
+// ************************************************************************* //

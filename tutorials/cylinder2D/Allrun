@@ -1,0 +1,19 @@
+#!/bin/sh
+cd "${0%/*}" || exit                                # Run from this directory
+. ${WM_PROJECT_DIR:?}/bin/tools/RunFunctions        # Tutorial run functions
+#------------------------------------------------------------------------------
+
+touch case.foam
+gunzip -c constant/meshCylinder.msh.gz > meshCylinder.msh
+fluentMeshToFoam meshCylinder.msh > log.fluentMeshToFoam 2>&1
+rm -f meshCylinder.msh
+createPatch -overwrite > log.createPatch 2>&1
+flattenMesh > log.flattenMesh 2>&1
+checkMesh > log.checkMesh 2>&1
+rm -rf 0
+cp -r 0.orig 0
+decomposePar -force > log.decomposePar 2>&1
+mpirun -np 4 incompressibleFoam -parallel > log.incompressibleFoam 2>&1
+reconstructPar -latestTime > log.reconstructPar 2>&1
+
+#------------------------------------------------------------------------------
