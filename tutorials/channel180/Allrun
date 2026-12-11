@@ -1,0 +1,14 @@
+#!/bin/sh
+cd "${0%/*}" || exit                                # Run from this directory
+. ${WM_PROJECT_DIR:?}/bin/tools/RunFunctions        # Tutorial run functions
+#------------------------------------------------------------------------------
+
+touch case.foam
+blockMesh > log.blockMesh 2>&1
+rm -rf 0
+cp -r 0.orig 0
+decomposePar -force > log.decomposePar 2>&1
+mpirun -np 16 incompressibleFoam -parallel > log.incompressibleFoam 2>&1
+reconstructPar -latestTime > log.reconstructPar 2>&1
+
+#------------------------------------------------------------------------------

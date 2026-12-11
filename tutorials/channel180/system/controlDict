@@ -1,0 +1,91 @@
+/*--------------------------------*- C++ -*----------------------------------*\
+| =========                 |                                                 |
+| \\      /  F ield         | OpenFOAM: The Open Source CFD Toolbox           |
+|  \\    /   O peration     | Version:  2412                                  |
+|   \\  /    A nd           | Website:  www.openfoam.com                      |
+|    \\/     M anipulation  |                                                 |
+\*---------------------------------------------------------------------------*/
+FoamFile
+{
+    version     2.0;
+    format      ascii;
+    class       dictionary;
+    location    "system";
+    object      controlDict;
+}
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+application     incompressibleFoam;
+startFrom       latestTime;
+startTime       0;
+stopAt          endTime;
+endTime         130;
+deltaT          5e-4;
+adjustTimeStep  no;
+writeControl    adjustableRunTime;
+writeInterval   1;
+purgeWrite      0;
+writeFormat     binary;
+writePrecision  10;
+timeFormat      general;
+timePrecision   8;
+runTimeModifiable true;
+avg_start       30;
+budget_start    $avg_start;
+budget_write    10;
+functions
+{
+    #include "calcBudgets"
+    fieldAverage1
+    {
+        type            fieldAverage;
+        libs            (fieldFunctionObjects);
+        writeControl    writeTime;
+        timeStart       $avg_start;
+        fields
+        (
+            U
+            {
+                mean on;
+                prime2Mean on;
+                base time;
+            }
+            p
+            {
+                mean on;
+                prime2Mean on;
+                base time;
+            }
+        );
+    }
+    wallShearStress
+    {
+        type            wallShearStress;
+        libs            (fieldFunctionObjects);
+        patches         (bottom top);
+        writeControl    timeStep;
+        writeInterval   100;
+        writeFields     no;
+    }
+    Ubulk
+    {
+        type            volFieldValue;
+        libs            (fieldFunctionObjects);
+        fields          (U);
+        operation       volAverage;
+        regionType      all;
+        writeControl    timeStep;
+        writeInterval   100;
+        writeFields     no;
+    }
+    solverInfo
+    {
+        type            solverInfo;
+        libs            (utilityFunctionObjects);
+        fields          (U p);
+        writeControl    timeStep;
+        writeInterval   1;
+    }
+}
+
+
+// ************************************************************************* //

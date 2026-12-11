@@ -1,0 +1,171 @@
+/*--------------------------------*- C++ -*----------------------------------*\
+| =========                 |                                                 |
+| \\      /  F ield         | OpenFOAM: The Open Source CFD Toolbox           |
+|  \\    /   O peration     | Version:  2412                                  |
+|   \\  /    A nd           | Website:  www.openfoam.com                      |
+|    \\/     M anipulation  |                                                 |
+\*---------------------------------------------------------------------------*/
+// Turbulent kinetic energy budget components
+// inspired by Hopman's calcBudgets (github.com/janneshopman/runTimeChannelBudgets).
+// budget_start and budget_write need to be defined in controlDict !
+discreteBudgets
+{
+    type            coded;
+    libs            (utilityFunctionObjects);
+    name            discreteBudgets;
+    executeControl  timeStep;
+    writeControl    none;
+
+    codeInclude
+    #{
+        #include "fvCFD.H"
+        #include "turbulentTransportModel.H"
+    #};
+
+    codeOptions
+    #{
+        -I$(LIB_SRC)/finiteVolume/lnInclude \
+        -I$(LIB_SRC)/meshTools/lnInclude \
+        -I$(LIB_SRC)/TurbulenceModels/turbulenceModels/lnInclude \
+        -I$(LIB_SRC)/TurbulenceModels/incompressible/lnInclude \
+        -I$(LIB_SRC)/transportModels \
+        -I$(LIB_SRC)/transportModels/incompressible/singlePhaseTransportModel
+    #};
+
+    codeLibs
+    #{
+        -lfiniteVolume \
+        -lmeshTools \
+        -lturbulenceModels \
+        -lincompressibleTurbulenceModels \
+        -lincompressibleTransportModels
+    #};
+
+    codeExecute
+    #{
+        const fvMesh& m = mesh();
+        // Template for automation of field declaration
+        auto set = [&m](const word& name, const auto& tfld)
+        {
+            typedef std::decay_t<decltype(tfld())> FieldType;
+            FieldType* fPtr = m.getObjectPtr<FieldType>(name);
+            if (fPtr)
+            {
+                *fPtr = tfld();
+            }
+            else
+            {
+                fPtr = new FieldType
+                (
+                    IOobject
+                    (
+                        name,
+                        m.time().timeName(),
+                        m,
+                        IOobject::NO_READ,
+                        IOobject::NO_WRITE
+                    ),
+                    tfld()
+                );
+                regIOobject::store(fPtr);
+            }
+        };
+
+        volVectorField& U = m.lookupObjectRef<volVectorField>("U");   // non-const: divDevReff(U)
+        const surfaceScalarField& phi = m.lookupObject<surfaceScalarField>("phi");
+        const volScalarField& p = m.lookupObject<volScalarField>("p");
+        const incompressible::turbulenceModel& turb =
+            m.lookupObject<incompressible::turbulenceModel>(turbulenceModel::propertiesName);
+
+        const tmp<volTensorField> tdjui(fvc::grad(U));              // gradSchemes grad(U)
+        const tmp<volVectorField> tCui(fvc::div(phi, U));           // divSchemes div(phi,U)
+        const tmp<volVectorField> tLui(-(turb.divDevReff(U) & U));  // laplacian(nuEff,U) + div(nuEff*dev2(T(grad(U))))
+        const tmp<volVectorField> tGp(fvc::grad(p));                // gradSchemes grad(p)
+
+        set("ui", 1.0*U);
+        set("uiuj", symm(U*U));
+        set("djui", tdjui);
+        set("djuidjui", tdjui() && tdjui());
+        set("Cui", tCui);
+        set("uiCui", U & tCui());
+        set("Lui", tLui);
+        set("uiLui", U & tLui());
+        set("Gp", tGp);
+        set("uiGp", U & tGp());
+    #};
+}
+
+budgetAverage
+{
+    type            fieldAverage;
+    libs            (fieldFunctionObjects);
+    timeStart       $budget_start;
+    writeControl    adjustableRunTime;
+    writeInterval   $budget_write;
+    fields
+    (
+        ui
+        {
+            mean on;
+            prime2Mean off;
+            base time;
+        }
+        uiuj
+        {
+            mean on;
+            prime2Mean off;
+            base time;
+        }
+        djui
+        {
+            mean on;
+            prime2Mean off;
+            base time;
+        }
+        djuidjui
+        {
+            mean on;
+            prime2Mean off;
+            base time;
+        }
+        Cui
+        {
+            mean on;
+            prime2Mean off;
+            base time;
+        }
+        uiCui
+        {
+            mean on;
+            prime2Mean off;
+            base time;
+        }
+        Lui
+        {
+            mean on;
+            prime2Mean off;
+            base time;
+        }
+        uiLui
+        {
+            mean on;
+            prime2Mean off;
+            base time;
+        }
+        Gp
+        {
+            mean on;
+            prime2Mean off;
+            base time;
+        }
+        uiGp
+        {
+            mean on;
+            prime2Mean off;
+            base time;
+        }
+    );
+}
+
+
+// ************************************************************************* //

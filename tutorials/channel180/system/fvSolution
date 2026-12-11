@@ -1,0 +1,98 @@
+/*--------------------------------*- C++ -*----------------------------------*\
+| =========                 |                                                 |
+| \\      /  F ield         | OpenFOAM: The Open Source CFD Toolbox           |
+|  \\    /   O peration     | Version:  2412                                  |
+|   \\  /    A nd           | Website:  www.openfoam.com                      |
+|    \\/     M anipulation  |                                                 |
+\*---------------------------------------------------------------------------*/
+FoamFile
+{
+    version     2.0;
+    format      ascii;
+    class       dictionary;
+    location    "system";
+    object      fvSolution;
+}
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+
+solvers
+{
+    p
+    {
+        solver          PCG;
+        preconditioner
+        {
+            preconditioner  GAMG;
+            smoother        DIC;
+            tolerance       1e-3;
+            relTol          0;
+        }
+        tolerance       1e-8;
+        relTol          0.01;
+        minIter         1;
+    }
+    pFinal
+    {
+        $p;
+        relTol 0;
+    }
+    U
+    {
+        solver          smoothSolver;
+        smoother        symGaussSeidel;
+        tolerance       1e-10;
+        relTol          0.01;
+        minIter         1;
+    }
+    UFinal
+    {
+        $U;
+        relTol 0;
+    }
+}
+PIMPLE
+{
+    fieldsExtrapolation    false;
+    pressureCorrectionForm false;
+    consistentRhieChow     true;
+    momentumPredictor      true;
+    nOuterCorrectors       20;
+    nCorrectors            2;
+    nNonOrthogonalCorrectors 0;
+    pRefCell               0;
+    pRefValue              0;
+    residualControl
+    {
+        U
+        {
+            tolerance 1e-5;
+            relTol 0;
+        }
+        p
+        {
+            tolerance 1e-5;
+            relTol 0;
+        }
+        pc // pressure-correction form (pc solved with the p dictionary)
+        {
+            tolerance 1e-5;
+            relTol 0;
+        }
+    }
+}
+relaxationFactors
+{
+    fields
+    {
+        p 1.0;
+        pFinal 1.0;
+    }
+    equations
+    {
+        U 1.0;
+        UFinal 1.0;
+    }
+}
+
+
+// ************************************************************************* //
