@@ -99,7 +99,7 @@ PIMPLE
 }
 ````
 ### Non-consistent momentum interpolation (NCMI)
-The NCMI is less dissipative than the CMI. However, pressure-velocity decoupling (checkerboarding) might occurs at small time steps and the solution is time step and relaxation factors sensitive.
+The NCMI is less dissipative than the CMI. However, pressure-velocity decoupling (checkerboarding) might occurs at small time steps and the solution is time step sensitive.
 In the NCMI, old-time flux are calculated by linear interpolation of old-time velocities from cell center to face. 
 
 ## Pressure formulation
