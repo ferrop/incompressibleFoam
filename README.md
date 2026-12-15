@@ -18,8 +18,8 @@ Limitations :
 Paulin FERRO : paulin.ferro@g-met.fr
 
 # References
-P. Ferro, P. Landel, C. Landrodie, and M. Pescheux. incompressiblefoam: a new time consistent framework with bdf
-and dirk integration schemes. 2024. URL https://arxiv.org/abs/2411.08688.
+P. Ferro, P.-E. Meiller, P. Landel, C. Landrodie, and M. Pescheux. incompressibleFoam: a new time consistent framework
+with BDF and DIRK integration schemes. arXiv:2411.08688, 2024. URL https://arxiv.org/abs/2411.08688.
 
 ## Available $\frac{d\textbf{u}}{dt}$ schemes
 ### Transient schemes
