@@ -1,0 +1,17 @@
+// Square cylinder of Lyn et al. (1995): case parameters (included by 0/* and system/controlDict)
+Re   21400;
+
+tAvg    8.475;  // start of the time averages (after 15 periods, 10 periods averaged)
+
+H      0.04;
+
+Uc      0.535;
+Vpert   #calc "0.02*$Uc";   // initial transverse velocity (breaks the symmetry, triggers shedding)
+
+iturb    0.02;
+
+nut                 #calc "0.09 * $Uc * $H / $Re ";
+turbulentKE          #calc "1.5*pow($Uc*$iturb,2.0)";
+turbulentOmega       #calc "pow($turbulentKE,0.5)/(pow(0.09,0.25)*0.07*$H)";
+turbulentEpsilon     #calc "(pow(0.09,0.75)*pow($turbulentKE,1.5)/(0.07*$H))";
+R #calc "2.0/3.0*$turbulentKE";

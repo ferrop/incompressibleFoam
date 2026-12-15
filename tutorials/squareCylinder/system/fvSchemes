@@ -1,0 +1,67 @@
+/*--------------------------------*- C++ -*----------------------------------*\
+| =========                 |                                                 |
+| \\      /  F ield         | OpenFOAM: The Open Source CFD Toolbox           |
+|  \\    /   O peration     | Version:  v2412                                 |
+|   \\  /    A nd           | Website:  www.openfoam.com                      |
+|    \\/     M anipulation  |                                                 |
+\*---------------------------------------------------------------------------*/
+FoamFile
+{
+    version         2.0;
+    format          ascii;
+    class           dictionary;
+    object          fvSchemes;
+}
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+ddtSchemes
+{
+    default         CrankNicolson 1.0;
+    ddt(U)          CrankNicolson 1.0;
+    ddt(k)          CrankNicolson 1.0;
+    ddt(omega)      CrankNicolson 1.0;
+    ddt(epsilon)    CrankNicolson 1.0;
+    ddt(R)          CrankNicolson 1.0;
+    ddt(phit)       CrankNicolson 1.0;
+}
+
+gradSchemes
+{
+    default         Gauss linear;
+    grad(U)         cellLimited Gauss linear 1;
+    grad(k)         cellLimited Gauss linear 1;
+    grad(omega)     cellLimited Gauss linear 1;
+    grad(epsilon)   cellLimited Gauss linear 1;
+    grad(R)         cellLimited Gauss linear 1;
+    grad(phit)      cellLimited Gauss linear 1;
+}
+
+divSchemes
+{
+    default         Gauss linear;
+    div(phi,U)      bounded Gauss linearUpwind grad(U);
+    div(phi,epsilon) bounded Gauss linearUpwind grad(epsilon);
+    div(phi,R)      bounded Gauss linearUpwind grad(R);
+    div(phi,omega)  bounded Gauss linearUpwind grad(omega);
+    div(phi,k)      bounded Gauss linearUpwind grad(k);
+    div(phi,phit)   bounded Gauss linearUpwind grad(phit);
+}
+
+laplacianSchemes
+{
+    default         Gauss linear corrected;
+}
+
+interpolationSchemes
+{
+    default         linear;
+}
+
+snGradSchemes
+{
+    default         corrected;
+}
+
+wallDist
+{
+    method          meshWave;
+}

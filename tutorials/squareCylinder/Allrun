@@ -1,0 +1,15 @@
+#!/bin/sh
+cd "${0%/*}" || exit                                # Run from this directory
+. ${WM_PROJECT_DIR:?}/bin/tools/RunFunctions        # Tutorial run functions
+#------------------------------------------------------------------------------
+
+touch case.foam
+rm -rf 0
+cp -r 0.orig 0
+runApplication blockMesh
+runApplication checkMesh
+runApplication decomposePar -force
+runParallel $(getApplication)
+runApplication reconstructPar -latestTime
+
+#------------------------------------------------------------------------------

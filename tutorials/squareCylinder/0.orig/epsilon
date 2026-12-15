@@ -1,0 +1,74 @@
+/*--------------------------------*- C++ -*----------------------------------*\
+| =========                 |                                                 |
+| \\      /  F ield         | OpenFOAM: The Open Source CFD Toolbox           |
+|  \\    /   O peration     | Version:  v2412                                 |
+|   \\  /    A nd           | Website:  www.openfoam.com                      |
+|    \\/     M anipulation  |                                                 |
+\*---------------------------------------------------------------------------*/
+FoamFile
+{
+    version         2.0;
+    format          ascii;
+    class           volScalarField;
+    object          epsilon;
+}
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+
+dimensions      [0 2 -3 0 0 0 0];
+#include "../setup"
+
+internalField   uniform $turbulentEpsilon;
+
+boundaryField
+{
+    inlet
+    {
+        type            fixedValue;
+        value           uniform $turbulentEpsilon;
+    }
+    outlet
+    {
+        type            zeroGradient;
+    }
+
+    upper_wall_dom
+    {
+        type            symmetryPlane;
+    }
+
+    lower_wall_dom
+    {
+        type            symmetryPlane;
+    }
+
+    wall1
+    {
+        type            epsilonWallFunction;
+        value           $internalField;
+    }
+
+    wall2
+    {
+        type            epsilonWallFunction;
+        value           $internalField;
+    }
+
+    wall3
+    {
+        type            epsilonWallFunction;
+        value           $internalField;
+    }
+
+    wall4
+    {
+        type            epsilonWallFunction;
+        value           $internalField;
+    }
+
+    sides
+    {
+        type            empty;
+    }
+}
+
+// ************************************************************************* //

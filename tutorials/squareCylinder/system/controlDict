@@ -1,0 +1,106 @@
+/*--------------------------------*- C++ -*----------------------------------*\
+| =========                 |                                                 |
+| \\      /  F ield         | OpenFOAM: The Open Source CFD Toolbox           |
+|  \\    /   O peration     | Version:  v2412                                 |
+|   \\  /    A nd           | Website:  www.openfoam.com                      |
+|    \\/     M anipulation  |                                                 |
+\*---------------------------------------------------------------------------*/
+FoamFile
+{
+    version         2.0;
+    format          ascii;
+    class           dictionary;
+    object          controlDict;
+}
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+#include "../setup"
+
+application     incompressibleFoam;
+
+startFrom       latestTime;
+startTime       0;
+stopAt          endTime;
+endTime         14.125; // 25 periods
+deltaT          0.000565; // T/1000, T = 0.565 s shedding period (Lyn et al. 1995)
+writeControl    timeStep;
+writeInterval   1000; // one shedding period (T = 0.565 s = 1000 dt)
+purgeWrite      0;
+writeFormat     ascii;
+writePrecision  6;
+writeCompression off;
+timeFormat      general;
+timePrecision   6;
+
+runTimeModifiable true;
+
+functions
+{
+    yPlus1
+    {
+        type            yPlus;
+        libs            (fieldFunctionObjects);
+        writeControl    writeTime;
+    }
+    forceCoeffs1
+    {
+        type            forceCoeffs;
+        libs            (forces);
+        writeControl    timeStep;
+        writeInterval   1;
+        patches         (wall1 wall2 wall3 wall4);
+        rho             rhoInf;
+        rhoInf          1;
+        CofR            (0 0 0);
+        dragDir         (1 0 0);
+        liftDir         (0 1 0);
+        pitchAxis       (0 0 1);
+        magUInf         $Uc;
+        lRef            $H;
+        Aref            #calc "$H * 0.01"; // H x span (2 lz = 0.01 m)
+    }
+    fieldAverage1
+    {
+        type            fieldAverage;
+        restartTime     $tAvg;
+        libs            ("libfieldFunctionObjects.so");
+
+        writeControl    writeTime;
+
+        fields
+        (
+            U
+            {
+                mean            on;
+                prime2Mean      on;
+                base            time;
+                window          0;
+            }
+            k
+            {
+                mean            on;
+                prime2Mean      off;
+                base            time;
+            }
+        );
+    }
+    componentsUMean
+    {
+        type            components;
+        writeControl    writeTime;
+        libs            ("libfieldFunctionObjects.so");
+
+        field           UMean;
+        write           yes; // writes UMeanx, UMeany, UMeanz
+    }
+
+    line_plot
+    {
+        libs            ("libsampling.so");
+        type            sets;
+        writeControl    writeTime;
+        setFormat       raw;
+        interpolationScheme cellPoint;
+        fields          (UMean UPrime2Mean kMean);
+        sets            #include "lineSets";
+    }
+}

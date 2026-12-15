@@ -1,0 +1,182 @@
+/*--------------------------------*- C++ -*----------------------------------*\
+| =========                 |                                                 |
+| \\      /  F ield         | OpenFOAM: The Open Source CFD Toolbox           |
+|  \\    /   O peration     | Version:  v2412                                 |
+|   \\  /    A nd           | Website:  www.openfoam.com                      |
+|    \\/     M anipulation  |                                                 |
+\*---------------------------------------------------------------------------*/
+FoamFile
+{
+    version         2.0;
+    format          ascii;
+    class           dictionary;
+    object          blockMeshDict;
+}
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+
+#include "../setup"
+
+scale           1;
+lz              0.005;
+mlz             #calc "-$lz";
+H               0.04;
+x1              #calc "20.0 * $H";
+xm1             #calc "-10.0 * $H";
+y1              #calc "7.0 * $H";
+ym1             #calc "-7.0 * $H";
+L_demi_carre    #calc "$H/2";
+m_L_demi_carre  #calc "-$H/2";
+
+vertices
+(
+    (0 0 0) //0
+    ($xm1 $ym1 $lz) //1
+    ($x1 $ym1 $lz) //2
+    ($xm1 $y1 $lz) //3
+    ($x1 $y1 $lz) //4
+    ($xm1 $ym1 $mlz) //5
+    ($x1 $ym1 $mlz) //6
+    ($xm1 $y1 $mlz) //7
+    ($x1 $y1 $mlz) //8
+    ($m_L_demi_carre $m_L_demi_carre $lz) //9
+    ($L_demi_carre $m_L_demi_carre $lz) //10
+    ($L_demi_carre $L_demi_carre $lz) //11
+    ($m_L_demi_carre $L_demi_carre $lz) //12
+    ($m_L_demi_carre $m_L_demi_carre $mlz) //13
+    ($L_demi_carre $m_L_demi_carre $mlz) //14
+    ($L_demi_carre $L_demi_carre $mlz) //15
+    ($m_L_demi_carre $L_demi_carre $mlz) //16
+    ($m_L_demi_carre $ym1 $lz) //17
+    ($L_demi_carre $ym1 $lz) //18
+    ($L_demi_carre $y1 $lz) //19
+    ($m_L_demi_carre $y1 $lz) //20
+    ($m_L_demi_carre $ym1 $mlz) //21
+    ($L_demi_carre $ym1 $mlz) //22
+    ($L_demi_carre $y1 $mlz) //23
+    ($m_L_demi_carre $y1 $mlz) //24
+    ($xm1 $m_L_demi_carre $lz) //25
+    ($x1 $m_L_demi_carre $lz) //26
+    ($x1 $L_demi_carre $lz) //27
+    ($xm1 $L_demi_carre $lz) //28
+    ($xm1 $m_L_demi_carre $mlz) //29
+    ($x1 $m_L_demi_carre $mlz) //30
+    ($x1 $L_demi_carre $mlz) //31
+    ($xm1 $L_demi_carre $mlz) //32
+);
+
+blocks
+(
+    hex (28 12 16 32 3 20 24 7) (203 1 90) simpleGrading (((2.85714 23 0.198052) (2.65714 54 1) (3.98571 126 0.5)) 1 ((1.3125 50 6) (5.1875 40 4.41376)))
+    hex (12 11 15 16 20 19 23 24) (54 1 90) simpleGrading (((1 54 1)) 1 ((1.3125 50 6) (5.1875 40 4.41376)))
+    hex (11 27 31 15 19 4 8 23) (275 1 90) simpleGrading (((1.99286 90 2) (1.32857 36 2) (3.32143 54 1) (12.8571 95 4.09861)) 1 ((1.3125 50 6) (5.1875 40 4.41376)))
+    hex (25 9 13 29 28 12 16 32) (203 1 110) simpleGrading (((2.85714 23 0.198052) (2.65714 54 1) (3.98571 126 0.5)) 1 ((1 110 1)))
+    hex (10 26 30 14 11 27 31 15) (275 1 110) simpleGrading (((1.99286 90 2) (1.32857 36 2) (3.32143 54 1) (12.8571 95 4.09861)) 1 ((1 110 1)))
+    hex (1 17 21 5 25 9 13 29) (203 1 90) simpleGrading (((2.85714 23 0.198052) (2.65714 54 1) (3.98571 126 0.5)) 1 ((5.1875 40 0.226564) (1.3125 50 0.166667)))
+    hex (17 18 22 21 9 10 14 13) (54 1 90) simpleGrading (((1 54 1)) 1 ((5.1875 40 0.226564) (1.3125 50 0.166667)))
+    hex (18 2 6 22 10 26 30 14) (275 1 90) simpleGrading (((1.99286 90 2) (1.32857 36 2) (3.32143 54 1) (12.8571 95 4.09861)) 1 ((5.1875 40 0.226564) (1.3125 50 0.166667)))
+);
+
+edges
+(
+);
+
+boundary
+(
+    sides
+    {
+        type            empty;
+        faces
+        (
+            (1 17 9 25)
+            (5 21 13 29)
+            (25 9 12 28)
+            (29 13 16 32)
+            (28 12 20 3)
+            (32 16 24 7)
+            (17 18 10 9)
+            (21 22 14 13)
+            (12 11 19 20)
+            (16 15 23 24)
+            (18 2 26 10)
+            (22 6 30 14)
+            (10 26 27 11)
+            (14 30 31 15)
+            (11 27 4 19)
+            (15 31 8 23)
+        );
+    }
+    inlet
+    {
+        type            patch;
+        faces
+        (
+            (1 25 29 5)
+            (25 28 32 29)
+            (28 3 7 32)
+        );
+    }
+    outlet
+    {
+        type            patch;
+        faces
+        (
+            (2 26 30 6)
+            (26 27 31 30)
+            (27 4 8 31)
+        );
+    }
+    upper_wall_dom
+    {
+        type            symmetryPlane;
+        faces
+        (
+            (3 20 24 7)
+            (20 19 23 24)
+            (19 4 8 23)
+        );
+    }
+    lower_wall_dom
+    {
+        type            symmetryPlane;
+        faces
+        (
+            (1 17 21 5)
+            (17 18 22 21)
+            (18 2 6 22)
+        );
+    }
+    wall1
+    {
+        type            wall;
+        faces
+        (
+            (12 11 15 16)
+        );
+    }
+    wall2
+    {
+        type            wall;
+        faces
+        (
+            (10 11 15 14)
+        );
+    }
+    wall3
+    {
+        type            wall;
+        faces
+        (
+            (9 12 16 13)
+        );
+    }
+    wall4
+    {
+        type            wall;
+        faces
+        (
+            (9 10 14 13)
+        );
+    }
+);
+
+// ************************************************************************* //
