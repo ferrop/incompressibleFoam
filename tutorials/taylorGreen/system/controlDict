@@ -1,0 +1,98 @@
+/*--------------------------------*- C++ -*----------------------------------*\
+| =========                 |                                                 |
+| \\      /  F ield         | OpenFOAM: The Open Source CFD Toolbox           |
+|  \\    /   O peration     | Version:  v2412                                 |
+|   \\  /    A nd           | Website:  www.openfoam.com                      |
+|    \\/     M anipulation  |                                                 |
+\*---------------------------------------------------------------------------*/
+FoamFile
+{
+    version     2.0;
+    format      ascii;
+    class       dictionary;
+    location    "system";
+    object      controlDict;
+}
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+
+application     incompressibleFoam;
+
+startFrom       startTime;
+startTime       0;
+stopAt          endTime;
+endTime         10.0;
+deltaT          0.005;
+writeControl    adjustable;
+writeInterval   1;
+purgeWrite      0;
+writeFormat     ascii;
+writePrecision  20;
+writeCompression off;
+timeFormat      general;
+timePrecision   10;
+runTimeModifiable true;
+
+functions
+{
+    magSqr1
+    {
+        // Mandatory entries (unmodifiable)
+        type            magSqr;
+        libs            (fieldFunctionObjects);
+
+        // Mandatory (inherited) entries (runtime modifiable)
+        field           U;
+
+        // Optional (inherited) entries
+        result          magSqr(U);
+
+        executeControl  timeStep;
+        executeInterval 1;
+        writeControl    writeTime;
+        writeFields     false;
+        log             false;
+    }
+
+    magU
+    {
+        // Mandatory entries
+        type            mag;
+        libs            (fieldFunctionObjects);
+        field           U;
+
+        // Optional (inherited) entries
+        result          magU;
+        enabled         true;
+        log             true;
+
+        executeControl  timeStep;
+        executeInterval 1;
+        writeControl    writeTime;
+        writeFields     false;
+        log             false;
+    }
+
+
+    kineticEnergy
+    {
+        type            volFieldValue;
+        libs            ("fieldFunctionObjects.so");
+        operation       volAverage;
+        postOperation   none;
+
+        executeControl  timeStep;
+        executeInterval 1;
+        writeControl    timeStep;
+        writeInterval   1;       
+        writeFields     false;
+        log             false;
+
+        fields
+        (
+            magSqr(U)
+        );
+    }
+}
+
+
+// ************************************************************************* //

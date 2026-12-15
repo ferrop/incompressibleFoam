@@ -1,0 +1,88 @@
+/*--------------------------------*- C++ -*----------------------------------*\
+| =========                 |                                                 |
+| \\      /  F ield         | OpenFOAM: The Open Source CFD Toolbox           |
+|  \\    /   O peration     | Version:  v2106                                 |
+|   \\  /    A nd           | Website:  www.openfoam.com                      |
+|    \\/     M anipulation  |                                                 |
+\*---------------------------------------------------------------------------*/
+FoamFile
+{
+    version     2.0;
+    format      ascii;
+    class       dictionary;
+    object      fvSolution;
+}
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+
+solvers
+{
+    p
+    {
+        solver          PCG;
+        preconditioner  DIC;
+        tolerance       1e-13;
+        relTol          0.0;
+        minIter 1;
+    }
+
+    pFinal
+    {
+        $p;
+        relTol          0;
+    }
+
+    "U.*"
+    {
+        solver          smoothSolver;
+        smoother        symGaussSeidel;
+        tolerance       1e-13;
+        relTol          0;
+        minIter 1;
+    }
+}
+
+PIMPLE
+{
+    // pimpleFoam only
+    ddtCorr                  false;
+
+    // incompressibleFoam only
+    consistentRhieChow       true;
+    pressureCorrectionForm   false;
+
+    momentumPredictor        true;
+    nOuterCorrectors          100;
+    nCorrectors               8;
+    nNonOrthogonalCorrectors  0;
+    pRefCell                 0;
+    pRefValue                0;
+
+    residualControl
+    {
+        U
+        {
+                tolerance  1e-10;
+                relTol      0;
+        }
+        p
+        {
+                tolerance  1e-10;
+                relTol      0;
+        }
+     }
+}
+
+relaxationFactors
+{
+    fields
+    {
+        p         1.0;
+        pFinal    1.0;
+    }
+    equations
+    {
+        U         1.0;
+        UFinal    1.0;
+    }
+}
+// ************************************************************************* //
