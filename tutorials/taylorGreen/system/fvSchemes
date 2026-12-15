@@ -18,7 +18,6 @@ ddtSchemes
 {
     default         backward ;
     ddt(U)          BDF3;
-    ocCoeff         1.0;
 }
 
 gradSchemes
